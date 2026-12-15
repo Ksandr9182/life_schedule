@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>История человечества в истинном масштабе</title>
+<style>
+:root{--bg:#eef1f5;--panel:#fff;--ink:#141a22;--mute:#5b6675;--grid:#d9dee6;--line:#0a9d58}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12161c;--panel:#1a2028;--ink:#f0f3f7;--mute:#9aa5b3;--grid:#2b333f;--line:#22e584}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding:16px;gap:10px}
+h1{margin:0;font-size:clamp(18px,3vw,30px);text-align:center;outline:none;border-radius:6px;cursor:text}
+h1:hover,h1:focus{box-shadow:0 0 0 2px var(--grid)}
+p{margin:0;text-align:center;color:var(--mute)}
+.bar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--grid);border-radius:6px;padding:5px 8px}
+input[type=color]{width:56px;height:32px;padding:2px}
+.chip{display:flex;align-items:center;gap:6px;border-left:4px solid;padding:2px 2px 2px 8px}.chip span{flex:1}.chip button{padding:0 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#set{margin-left:auto}#msg{color:var(--mute);font-size:13px}
+details{position:relative}
+summary,button{font:inherit;color:var(--ink);background:var(--btn,var(--panel));border:1px solid var(--btnb,var(--grid));border-radius:6px;padding:6px 14px;cursor:pointer;user-select:none}
+summary:hover,button:hover:not(:disabled){background:var(--btnh,var(--grid))}
+.menu{position:absolute;top:calc(100% + 4px);left:0;z-index:3;width:max-content;min-width:100%;max-width:min(320px,90vw);max-height:300px;overflow:auto;background:var(--panel);border:1px solid var(--grid);border-radius:8px;padding:6px;display:grid;gap:4px}
+button:focus-visible,#sc:focus-visible{outline:2px solid var(--line)}
+#sc{flex:1;min-height:420px;overflow-x:scroll;overflow-y:hidden;scrollbar-width:none;background:var(--panel);border:1px solid var(--grid);border-radius:10px}
+#sp{height:100%;position:relative}
+#sc::-webkit-scrollbar{display:none}
+#mini{position:static;flex:none;width:100%;height:64px;background:var(--panel);border:1px solid var(--grid);border-radius:8px;cursor:pointer}
+canvas{position:sticky;left:0;display:block;cursor:grab;touch-action:none}
+#tip{position:fixed;display:none;max-width:260px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;pointer-events:none}
+.pop{position:fixed;width:26px;height:26px;padding:0;border-radius:50%;border-color:var(--line);line-height:1;font-weight:bold;transform:translate(-50%,-50%);z-index:2}
+dialog{color:var(--ink);background:var(--panel);border:1px solid var(--grid);border-radius:10px;width:min(360px,92vw)}
+dialog::backdrop{background:#0006}
+dialog{overflow-x:hidden;overflow-y:auto}
+dialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}dialog label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;color:var(--mute)}
+dialog input:not([type=color]),dialog select{width:100%;min-width:0}.row2>*{min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.color{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.ic{padding:7px 9px}.ic svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.color>span{width:100%;color:var(--mute)}button:disabled{opacity:.45;cursor:default}
+.chip.grp{position:relative}.chip.grp>.sub{display:none;position:fixed;z-index:5;width:max-content;min-width:180px;max-width:min(320px,90vw);max-height:300px;overflow:auto;background:var(--panel);border:1px solid var(--grid);border-radius:8px;padding:6px;gap:4px}
+.chip.grp:hover>.sub,.chip.grp.open>.sub,.chip.grp.keep>.sub{display:grid}#std form>b{text-align:center;text-transform:uppercase;font-size:20px;letter-spacing:.04em}.none{color:var(--mute);padding:2px 6px}.chip.grp>span::after{content:" ▸";color:var(--mute)}
+[hidden]{display:none!important}.chip .mv{padding:0 8px}
+summary{list-style:none}summary::-webkit-details-marker{display:none}summary::marker{content:""}
+.pop{color:var(--line)}.pop svg{display:block;margin:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.chip .eyeb{padding:3px 8px}.eyeb svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.eyeb.off{opacity:.45}
+.sub>.chip,#hlist>.chip.grp{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}.chip.grp>span{cursor:grab}.sub>.chip.grab,#hlist>.chip.grp.grab{background:var(--grid);box-shadow:0 0 0 1px var(--line)}.sub>.chip.dragging,#hlist>.chip.grp.dragging{position:relative;z-index:3;background:var(--grid);box-shadow:0 0 0 1px var(--line),0 6px 16px #0008;cursor:grabbing}.sorting,.sorting *{cursor:grabbing!important}#hlist.sorting .chip.grp>.sub{display:none!important}
+.lockb.on{color:var(--line)}
+#pen[hidden]~#dup,#pen[hidden]~#plk{display:none!important}
+#lnd{width:min(600px,94vw)}#hcap{display:block;text-align:center;font-size:24px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<h1 id="ttl" contenteditable="true" spellcheck="false" title="Нажмите, чтобы изменить название">История человечества в истинном масштабе времени</h1>
+<div class="tools">
+ <div class="group"><details><summary id="hsum">ГРУППЫ</summary><div class="menu" id="hlist"></div></details><button id="gnew">СОЗДАНИЕ ГРУППЫ</button><button id="hnew">СОЗДАНИЕ ОТРЕЗКА</button><button id="save">СОХРАНИТЬ</button><button id="load">ЗАГРУЗИТЬ</button><input id="file" type="file" accept=".json,application/json" hidden><span id="msg" role="status" hidden></span></div>
+ <button id="set" title="Настройки окна" aria-label="Настройки окна">⚙</button>
+</div>
+<div id="sc" tabindex="0"><div id="sp"><canvas id="cv"></canvas></div></div>
+<canvas id="mini" role="img" aria-label="Обзор всей шкалы: рамка показывает видимую часть"></canvas>
+<div id="tip"></div>
+<button id="pen" class="pop" hidden aria-label="Редактировать"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<button id="dup" class="pop" hidden aria-label="Дублировать отрезок" title="Дублировать"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+<button id="plk" class="pop" hidden></button>
+<dialog id="evd"><form method="dialog">
+ <b>Редактировать событие</b>
+ <label>Год<input id="ey" type="number" min="1986" max="2086" required></label>
+ <label>Название<input id="en" maxlength="80" required></label>
+ <label>Важность<select id="ep"><option value="1">Главное</option><option value="2">Важное</option><option value="3">Обычное</option></select></label>
+ <div class="bar"><button>Сохранить</button><button type="button" onclick="evd.close()">Отмена</button></div>
+</form></dialog>
+<dialog id="lnd"><form method="dialog">
+ <b id="hcap">Отрезок</b>
+ <div class="row2"><label>Начало (год)<input id="v1" type="number" required></label><label>Начало (месяц)<select id="vm1"></select></label></div>
+ <div class="row2"><label>Конец (год)<input id="v2" type="number" required></label><label>Конец (месяц)<select id="vm2"></select></label></div>
+ <label>Название<input id="vn" maxlength="40"></label>
+ <label id="vgl">Группа<select id="vg"></select></label>
+ <label id="vol">Вертикальный отступ от центра группы, px (+ вниз, − вверх)<input id="vo" type="number" step="any"></label>
+ <div class="row2"><label>Высота, px<input id="vh" type="number" min="2" max="60" required></label><label>Скругление, px<input id="vr" type="number" min="0" max="50" required></label></div>
+ <div class="row2"><label>Размер обводки, px<input id="vw" type="number" min="0" max="10" required></label><label id="val">Угол названия, °<input id="va" type="number" min="-90" max="90" step="1" required></label></div>
+ <div class="color"><span>Цвет</span><input id="vc" type="color" aria-label="Цвет"><button type="button" class="ic" data-copy="vc" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="vc" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div>
+ <div class="color"><span>Цвет обводки</span><input id="vb" type="color" aria-label="Цвет обводки"><button type="button" class="ic" data-copy="vb" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="vb" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div>
+ <div class="color"><span>Цвет названия</span><input id="vt" type="color" aria-label="Цвет названия"><button type="button" class="ic" data-copy="vt" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="vt" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div>
+ <div class="bar"><button>Сохранить</button><button type="button" id="vdel" hidden>Удалить</button><button type="button" id="vdup" hidden>Дублировать</button><button type="button" onclick="lnd.close()">Отмена</button></div>
+</form></dialog>
+<dialog id="scd"><form method="dialog">
+ <b>Шкала 1986–2086</b>
+ <div class="color"><span>Цвет линии и отсечек</span><input id="kc" type="color" aria-label="Цвет линии и отсечек"><button type="button" class="ic" data-copy="kc" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="kc" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div>
+ <label>Толщина линии, px<input id="kw" type="number" min="1" max="12" required></label>
+ <div class="row2"><label>Малые отсечки, px<input id="km" type="number" min="2" max="30" required></label><label>Большие отсечки, px<input id="kM" type="number" min="4" max="60" required></label></div>
+ <div class="bar"><button>Сохранить</button><button type="button" onclick="scd.close()">Отмена</button></div>
+</form></dialog>
+<dialog id="std"><form method="dialog">
+ <b>Настройки окна</b>
+ <div class="row2"><div class="color"><span>Цвет фона</span><input id="s-bg" type="color" data-k="bg" aria-label="Цвет фона"><button type="button" class="ic" data-copy="s-bg" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-bg" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div><div class="color"><span>Цвет цифр</span><input id="s-dig" type="color" data-k="dig" aria-label="Цвет цифр"><button type="button" class="ic" data-copy="s-dig" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-dig" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div></div>
+ <div class="row2"><div class="color"><span>Цвет кнопок</span><input id="s-btn" type="color" data-k="btn" aria-label="Цвет кнопок"><button type="button" class="ic" data-copy="s-btn" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-btn" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div><div class="color"><span>Кнопки при наведении</span><input id="s-btnh" type="color" data-k="btnh" aria-label="Кнопки при наведении"><button type="button" class="ic" data-copy="s-btnh" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-btnh" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div></div>
+ <div class="color"><span>Цвет обводки кнопок</span><input id="s-btnb" type="color" data-k="btnb" aria-label="Цвет обводки кнопок"><button type="button" class="ic" data-copy="s-btnb" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-btnb" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div>
+ <div class="bar"><button>Готово</button><button type="button" id="sr">Сбросить</button><button type="button" id="sx">Отмена</button></div>
+</form></dialog>
+<script>
+const MIN=1986, MAX=2086, TOTAL=MAX-MIN, MINSPAN=1;
+// [год, название, приоритет: 1 = самое важное]
+const E=[];
+E.push(
+[1,"Расцвет Римской империи",1],[105,"Бумага Цай Луня",2],[476,"Падение Западного Рима",2],[622,"Хиджра",3],[800,"Коронация Карла Великого",3],[850,"Первый порох (Китай)",1],[1088,"Болонский университет",3],[1206,"Империя Чингисхана",3],[1215,"Великая хартия вольностей",3],[1347,"Чёрная смерть",2],[1440,"Книгопечатание Гутенберга",1],[1492,"Колумб достигает Америки",2],[1543,"Гелиоцентризм Коперника",3],[1687,"Законы Ньютона",2],[1712,"Паровая машина Ньюкомена",3],[1769,"Паровая машина Уатта",1],[1789,"Французская революция",2],[1796,"Первая вакцина",2],
+[1804,"Первый паровоз",3],[1825,"Первая общественная железная дорога",3],[1837,"Электрический телеграф",3],[1859,"«Происхождение видов» Дарвина",2],[1861,"Отмена крепостного права в России",3],[1869,"Таблица Менделеева",3],[1876,"Телефон",2],[1879,"Лампа накаливания Эдисона",3],[1886,"Автомобиль Бенца",3],[1895,"Рентгеновские лучи",3],[1903,"Полёт братьев Райт",2],[1905,"Теория относительности",3],[1914,"Первая мировая война",2],[1917,"Революция в России",3],[1928,"Пенициллин",2],[1939,"Вторая мировая война",2],[1945,"Атомная бомба; компьютер ENIAC",1],[1947,"Транзистор",3],[1953,"Структура ДНК",3],[1956,"Рождение термина «искусственный интеллект»",3],[1957,"Первый спутник",2],[1961,"Гагарин в космосе",1],[1969,"Человек на Луне; сеть ARPANET",2],[1971,"Микропроцессор",3],[1981,"Персональный компьютер IBM",3],[1989,"Всемирная паутина",2],[1991,"Распад СССР",3],[1996,"Клонированная овца Долли",3],[2003,"Расшифрован геном человека",3],[2007,"iPhone",3],[2012,"CRISPR и прорыв нейросетей",3],[2020,"Пандемия COVID-19",3],[2022,"ChatGPT",2],
+);
+
+const $=id=>document.getElementById(id), sc=$("sc"), sp=$("sp"), cv=$("cv"), g=cv.getContext("2d"), tip=$("tip");
+let W=0,H=0,start=MIN,span=TOTAL,dots=[],expect=-1;
+const fmt=y=>Math.round(y)+" г.";
+const ym=v=>{const t=Math.round(v*12);return [Math.floor(t/12),t%12+1]};
+const fmtM=v=>{const [y,m]=ym(v);return String(m).padStart(2,"0")+"."+y};
+const MN=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+const X=y=>(y-start)/span*W;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hx=(()=>{const c=document.createElement("canvas").getContext("2d");return v=>{c.fillStyle="#000";c.fillStyle=v;return c.fillStyle}})();
+const nz=(v,lo,hi,d)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
+const text=v=>typeof v==="string", color=v=>/^#[0-9a-f]{6}$/i.test(v);
+
+// шкала по центру окна (off — смещение от центра вверх/вниз)
+let SC={color:null,w:4,minor:8,major:16,off:0};
+// настройки окна: null = цвет по умолчанию из темы
+const S={bg:null,dig:null,btn:null,btnh:null,btnb:null};
+const DEF=()=>({bg:css("--bg"),dig:css("--ink"),btn:css("--panel"),btnh:css("--grid"),btnb:css("--grid")});
+function applyS(){
+ const st=document.documentElement.style,put=(n,v)=>v?st.setProperty(n,v):st.removeProperty(n);
+ put("--bg",S.bg);put("--panel",S.bg);put("--btn",S.btn);put("--btnh",S.btnh);put("--btnb",S.btnb);draw();
+}
+// горизонтальные линии = прямоугольники: off — расстояние от центра окна
+const HL=[{a:1986,b:2026,n:"Фиолетовая линия",c:"#a855f7",bc:"#7e22ce",h:16,r:8,bw:2,ang:45,off:90,g:null}];
+const GR=[];let gid=0;
+const newId=()=>{let i;do{i="g"+(++gid)}while(GR.some(x=>x.id===i));return i};
+const ALL=()=>[...GR,...HL];
+// скрытая группа не рисуется, вместе с ней скрыты и её отрезки
+const isHid=l=>GR.includes(l)?!!l.hid:!!(l.g&&GR.some(x=>x.id===l.g&&x.hid));
+const VIS=()=>ALL().filter(l=>!isHid(l));
+const eo=l=>{if(!l.g)return l.off;const gr=GR.find(x=>x.id===l.g);return gr?gr.off+(l.rel||0):l.off};
+const hy=(l,mid)=>Math.max(l.h/2+30,Math.min(mid+eo(l),H-30-l.h/2));
+const sy=mid=>Math.max(30,Math.min(mid+SC.off,H-60));
+
+function item(name,c,onEdit,onDel,kind,sub,extra){
+ const d0=document.createElement("div"),t=document.createElement("span"),e=document.createElement("button"),d=document.createElement("button");
+ d0.className="chip";d0.style.borderColor=c;t.textContent=name;
+ e.textContent="✎";e.setAttribute("aria-label","Изменить "+kind+" "+name);e.onclick=()=>{closeMenus();onEdit()};
+ d.textContent="×";d.setAttribute("aria-label","Удалить "+kind+" "+name);d.onclick=ev=>{ev.stopPropagation();onDel()};
+ d0.append(t,...(extra||[]),e,d);
+ if(sub){
+  d0.classList.add("grp");d0.append(sub);
+  const pl=()=>{const r=d0.getBoundingClientRect();sub.style.left=(r.right-1)+"px";sub.style.top=r.top+"px"};
+  d0._pl=pl;d0.onmouseenter=pl;d0.onmouseleave=()=>d0.classList.remove("keep");t.onclick=()=>{d0.classList.toggle("open");pl()};
+ }
+ return d0;
+}
+const closeMenus=()=>document.querySelectorAll("details").forEach(d=>d.open=false);
+function wrap(t,w){const r=[""];for(const word of t.split(" ")){const i=r.length-1,s=(r[i]+" "+word).trim();if(g.measureText(s).width<=w||!r[i])r[i]=s;else r.push(word)}return r}
+
+function draw(){
+ const ink=css("--ink"),mute=css("--mute"),grid=css("--grid"),line=css("--line"),panel=css("--panel"),dg=S.dig;
+ const mid=Math.round(H/2),ys=sy(mid),col=SC.color||line;
+ g.clearRect(0,0,W,H);g.textAlign="center";g.textBaseline="top";g.font="12px system-ui";
+ // сетка и годы внизу
+ const raw=span/Math.max(W/110,2),p=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].find(k=>k*p>=raw)*p);
+ const mon=W/span/12>=26;let gn=0;
+ for(let t=Math.ceil(start/step)*step;t<=start+span;t+=step){
+  gn++;const x=X(t);g.fillStyle=grid;g.fillRect(x,0,1,H-24);
+  g.fillStyle=dg||mute;g.fillText(fmt(t),Math.min(Math.max(x,36),W-36),H-19);
+ }
+ if(mon)for(let yr=Math.floor(start);yr<=start+span&&yr<MAX;yr++)for(let mo=0;mo<12;mo++){
+  const yy=yr+mo/12;if(yy<MIN)continue;
+  const x=X(yy);if(x<-10||x>W+10)continue;
+  if(mo>0){g.globalAlpha=.55;g.fillStyle=grid;g.fillRect(x,0,1,H-24);g.globalAlpha=1}
+  g.fillStyle=dg||mute;g.fillText(mo+1,Math.min(Math.max(x,10),W-10),H-38);
+ }
+ if(!gn){g.fillStyle=dg||mute;g.fillText(Math.floor(start)+" г.",W/2,H-19)}
+ // шкала 1986–2086: малые отсечки каждый год, большие каждые 5 лет с подписью 5…100
+ const ppy=W/span,lbl=[5,10,20,25,50,100].find(k=>k*ppy>=30)||100,x0=Math.max(0,X(MIN));
+ g.fillStyle=col;g.fillRect(x0,ys-SC.w/2,Math.min(W,X(MAX))-x0,SC.w);
+ g.font="11px system-ui";
+ for(let y=Math.ceil(start);y<=start+span&&y<=MAX;y++){
+  const k=y-MIN,big=k%5===0;if(!big&&ppy<2.5)continue;
+  const x=Math.min(Math.max(X(y),1),W-1),len=big?SC.major:SC.minor;
+  g.fillStyle=col;g.fillRect(x-1,ys-len/2,2,len);
+  if(k>=0&&(mon||big&&k%lbl===0)){g.fillStyle=col;g.fillText(k,Math.min(Math.max(x,14),W-14),ys-SC.major/2-15)}
+ }
+ // при сильном увеличении: отсечки месяцев с номерами 1–12
+ if(mon)for(let yr=Math.floor(start);yr<=start+span&&yr<MAX;yr++)for(let mo=0;mo<12;mo++){
+  const yy=yr+mo/12;if(yy<MIN)continue;
+  const x=X(yy);if(x<-10||x>W+10)continue;
+  if(mo>0){g.fillStyle=col;g.fillRect(x-1,ys-SC.minor/2,2,SC.minor)}
+ }
+ const placed=[{x:0,y:ys-SC.major/2-2,w:W,h:SC.major+22}];
+ VIS().forEach(l=>drawH(l,mid,placed,ink,panel));
+ if(drag&&drag.guide!=null){g.save();g.setLineDash([6,4]);g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(0,drag.guide+.5);g.lineTo(W,drag.guide+.5);g.stroke();g.restore()}
+ dots=[];
+ overview();
+}
+function rrect(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function drawH(l,mid,placed,ink,panel){
+ const y=hy(l,mid),xa=X(l.a),xb=X(l.b);
+ if(xb<0||xa>W)return;
+ const a=Math.max(0,xa),b=Math.min(W,xb),s=l.bw,xs=Math.max(xa,-5e3),w0=Math.min(xb,W+5e3)-xs;
+ rrect(xs+s/2,y-l.h/2+s/2,Math.max(w0-s,1),l.h-s,l.r-s/2);
+ g.fillStyle=l.c;g.fill();
+ if(s>0){g.strokeStyle=l.bc;g.lineWidth=s;g.stroke()}
+ placed.push({x:a,y:y-l.h/2,w:b-a,h:l.h});
+ if(!l.n)return;
+ if(GR.includes(l)){
+  g.save();g.font="bold 12px system-ui";g.fillStyle=l.tc||ink;g.textAlign="center";g.textBaseline="top";
+  g.fillText(l.n,(a+b)/2,y+l.h/2+3);g.restore();return;
+ }
+ const ang=(l.ang==null?45:l.ang)*Math.PI/180,below=ang<0;
+ g.save();g.font="bold 12px system-ui";g.fillStyle=l.tc||ink;g.textAlign="left";g.textBaseline=below?"top":"bottom";
+ g.translate(a+3,below?y+l.h/2+3:y-l.h/2-3);g.rotate(-ang);g.fillText(l.n,0,0);g.restore();
+}
+// верхним в выборе считается прямоугольник, нарисованный последним
+const hit=(mx,my)=>VIS().reverse().find(l=>Math.abs(my-hy(l,Math.round(H/2)))<l.h/2+4&&mx>=X(l.a)-4&&mx<=X(l.b)+4);
+const hitS=(mx,my)=>Math.abs(my-sy(Math.round(H/2)))<Math.max(SC.major/2,SC.w/2)+3&&mx>=X(MIN)-4&&mx<=X(MAX)+4;
+const mini=$("mini"),m=mini.getContext("2d");
+function overview(){
+ const w=mini.clientWidth,h=mini.clientHeight,k=devicePixelRatio||1,mx=y=>(y-MIN)/TOTAL*w;
+ mini.width=w*k;mini.height=h*k;m.setTransform(k,0,0,k,0,0);
+ const mid=Math.round(H/2),vy=v=>v/Math.max(H,1)*h,cy=Math.min(h-6,Math.max(6,vy(sy(mid))));
+ // прямоугольники в том же вертикальном порядке, что и в основном окне
+ VIS().forEach(l=>{
+  const th=Math.max(2,l.h*h/Math.max(H,1)),ty=Math.min(h-th/2,Math.max(th/2,vy(hy(l,mid)))),x1=mx(l.a),x2=Math.max(mx(l.b),x1+1);
+  m.fillStyle=l.c;m.fillRect(x1,ty-th/2,x2-x1,th);
+  if(th>=4&&l.bw>0){m.strokeStyle=l.bc;m.lineWidth=1;m.strokeRect(x1+.5,ty-th/2+.5,Math.max(x2-x1-1,0),th-1)}
+ });
+ m.fillStyle=SC.color||css("--line");m.fillRect(0,cy-1,w,2);
+ for(let y=MIN;y<=MAX;y+=5)m.fillRect(Math.min(mx(y),w-1),cy-5,1,10);
+ const bw=Math.max(4,span/TOTAL*w),bx=Math.min(mx(start),w-bw);
+ m.fillStyle=css("--line");m.globalAlpha=.25;m.fillRect(bx,2,bw,h-4);m.globalAlpha=1;
+ m.strokeStyle=css("--line");m.lineWidth=2;m.strokeRect(bx+1,2,bw-2,h-4);
+}
+const jump=e=>{const b=mini.getBoundingClientRect();set(MIN+(e.clientX-b.left)/b.width*TOTAL-span/2,span)};
+mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);jump(e)};
+mini.onpointermove=e=>{if(mini.hasPointerCapture(e.pointerId))jump(e)};
+mini.style.touchAction="none";
+function sync(){
+ const sw=Math.min(W*TOTAL/span,8e6);sp.style.width=sw+"px";
+ sc.scrollLeft=TOTAL>span?(start-MIN)/(TOTAL-span)*(sw-W):0;expect=sc.scrollLeft;
+}
+function set(s,n){$("pen").hidden=true;span=Math.min(TOTAL,Math.max(MINSPAN,n));start=Math.min(MAX-span,Math.max(MIN,s));tip.style.display="none";sync();draw()}
+function zoom(f,px=W/2){const y=start+px/W*span,n=Math.min(TOTAL,Math.max(MINSPAN,span*f));set(y-px/W*n,n)}
+function resize(){W=sc.clientWidth;cv.width=0;cv.style.width=W+"px";H=sc.clientHeight;const k=devicePixelRatio||1;cv.width=W*k;cv.height=H*k;cv.style.height=H+"px";g.setTransform(k,0,0,k,0,0);set(start,span)}
+
+sc.addEventListener("scroll",()=>{if(Math.abs(sc.scrollLeft-expect)<2)return;expect=-1;start=MIN+Math.min(1,sc.scrollLeft/(sp.offsetWidth-W||1))*(TOTAL-span);draw()});
+sc.addEventListener("wheel",e=>{
+ e.preventDefault();const k=e.deltaMode===1?33:1,dx=e.deltaX*k,dy=e.deltaY*k;
+ if(e.shiftKey||Math.abs(dx)>Math.abs(dy))set(start+(dx||dy)/W*span,span);
+ else zoom(Math.exp(dy*.002),e.clientX-cv.getBoundingClientRect().left);
+},{passive:false});
+
+const P=new Map(),pen=$("pen");
+let drag=null,target=null,hideT=0;
+const dupB=$("dup"),plkB=$("plk");
+function updPlk(){const t=target.lock?"Разблокировать группу":"Заблокировать группу";plkB.innerHTML=target.lock?LOCK:UNLOCK;plkB.title=t;plkB.setAttribute("aria-label",t);plkB.setAttribute("aria-pressed",String(!!target.lock))}
+function showPen(x,y,t,label,canDup){clearTimeout(hideT);target=t;pen.style.left=x+"px";pen.style.top=y+"px";dupB.style.left=(x+32)+"px";dupB.style.top=y+"px";dupB.hidden=!canDup;plkB.style.left=(x+32)+"px";plkB.style.top=y+"px";plkB.hidden=!GR.includes(t);if(!plkB.hidden)updPlk();pen.setAttribute("aria-label",label);pen.hidden=false}
+function hidePen(){clearTimeout(hideT);hideT=setTimeout(()=>pen.hidden=true,500)}
+pen.onpointerenter=()=>{clearTimeout(hideT);tip.style.display="none"};
+pen.onpointerleave=hidePen;
+dupB.onpointerenter=pen.onpointerenter;dupB.onpointerleave=hidePen;
+plkB.onpointerenter=pen.onpointerenter;plkB.onpointerleave=hidePen;
+plkB.onclick=()=>{target.lock=!target.lock;updPlk();hlines()};
+dupB.onclick=()=>{const t=target;pen.hidden=true;if(t&&!Array.isArray(t)&&t!==SC&&!GR.includes(t)){dupLine(t);say("Отрезок продублирован.")}};
+pen.onclick=()=>{pen.hidden=true;Array.isArray(target)?editEvent(target):target===SC?editScale():editH(target,GR.includes(target))};
+// кнопка ⋯ у точки, шкалы или прямоугольника под курсором
+function hover(e){
+ const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,mid=Math.round(H/2);
+ const dist=d=>Math.hypot(d.x-mx,d.y-my),near=dots.filter(d=>dist(d)<10).sort((a,b)=>dist(a)-dist(b));
+ const on=near.length?null:hit(mx,my),so=near.length||on?false:hitS(mx,my);
+ cv.style.cursor=on&&!on.lock||so?"ns-resize":near.length?"pointer":"";
+ if(near.length)showPen(r.left+near[0].x,r.top+near[0].y-22,near[0].e,"Редактировать событие");
+ else if(on){
+  // отрезок: кнопки сверху, группа: снизу; пока курсор на том же объекте, кнопки не «убегают»
+  if(!pen.hidden&&target===on)clearTimeout(hideT);
+  else if(GR.includes(on))showPen(Math.min(e.clientX,r.left+W-45),r.top+hy(on,mid)+on.h/2+23,on,"Редактировать группу",false);
+  else showPen(Math.min(e.clientX,r.left+W-45),r.top+hy(on,mid)-on.h/2-23,on,"Редактировать отрезок",true);
+ }
+ else if(so)showPen(e.clientX,r.top+sy(mid)-SC.major/2-16,SC,"Редактировать шкалу");
+ else hidePen();
+ tip.style.display=near.length||on||so?"block":"none";
+ if(near.length)tip.innerHTML=near.slice(0,8).map(d=>"<b>"+fmt(d.e[0])+"</b> "+esc(d.e[1])).join("<br>")+(near.length>8?"<br>и ещё "+(near.length-8):"");
+ else if(on)tip.textContent=GR.includes(on)?(on.n||"Группа")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Группа заблокирована":". Тяните вверх или вниз: переместятся все отрезки группы"):(on.n||"Отрезок")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Отрезок заблокирован":". Тяните вверх или вниз");
+ else if(so)tip.textContent="Шкала "+MIN+"–"+MAX+". Тяните вверх или вниз";
+ tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-270))+"px";tip.style.top=e.clientY+(on||so?34:14)+"px";
+}
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+cv.onpointerdown=e=>{
+ cv.setPointerCapture(e.pointerId);
+ const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,mid=Math.round(H/2);
+ const l=!P.size&&hit(mx,my),overDot=dots.some(d=>Math.hypot(d.x-mx,d.y-my)<10);
+ const s=!P.size&&!l&&!overDot&&hitS(mx,my);
+ if(s){drag={id:e.pointerId,s,dy:my-sy(mid)};pen.hidden=true;tip.style.display="none";return}
+ if(l&&!l.lock){
+  const set=GR.includes(l)?[l,...HL.filter(x=>x.g===l.id)]:[l];
+  drag={id:e.pointerId,l,y0:my,items:set.map(o=>({o,base:hy(o,mid)-mid}))};pen.hidden=true;tip.style.display="none";return}
+ P.set(e.pointerId,e.clientX);
+ if(e.pointerType==="touch")hover(e);
+};
+cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);if(drag&&drag.id===e.pointerId){drag=null;draw();hover(e)}};
+cv.onpointermove=e=>{
+ const r=cv.getBoundingClientRect();
+ if(drag&&drag.id===e.pointerId){
+  const mid=Math.round(H/2),y=e.clientY-r.top-drag.dy;
+  if(drag.s)SC.off=Math.max(30,Math.min(y,H-60))-mid;
+  else{
+   let lo=-Infinity,hi=Infinity;
+   drag.items.forEach(({o,base})=>{lo=Math.max(lo,o.h/2+30-mid-base);hi=Math.min(hi,H-30-o.h/2-mid-base)});
+   const d=e.clientY-r.top-drag.y0;let dd=lo>hi?0:Math.max(lo,Math.min(d,hi));
+   const L=drag.l,isG=GR.includes(L),b0=drag.items[0].base,gr=L.g&&GR.find(x=>x.id===L.g);
+   drag.guide=null;
+   if(!e.altKey){
+    const cands=isG?GR.filter(x=>x!==L&&!x.hid):gr?[gr,...HL.filter(x=>x.g===L.g&&x!==L)]:HL.filter(x=>!x.g&&x!==L);
+    let best=null;
+    cands.forEach(c=>{const ce=hy(c,mid)-mid,ds=Math.abs(b0+dd-ce);if(ds<=7&&(!best||ds<best.ds))best={ce,ds}});
+    if(best&&best.ce-b0>=lo&&best.ce-b0<=hi){dd=best.ce-b0;drag.guide=mid+best.ce}
+   }
+   if(isG||!gr)L.off=b0+dd;else L.rel=b0+dd-gr.off;
+  }
+  draw();return;
+ }
+ if(P.has(e.pointerId)){
+  const prev=P.get(e.pointerId);
+  if(P.size===2){const o=[...P].find(q=>q[0]!==e.pointerId)[1],d0=Math.abs(prev-o),d1=Math.abs(e.clientX-o);if(d0>5&&d1>5)zoom(d0/d1,(o+e.clientX)/2-r.left)}
+  else if(e.clientX!==prev)set(start-(e.clientX-prev)/W*span,span);
+  P.set(e.pointerId,e.clientX);return;
+ }
+ hover(e);
+};
+cv.onpointerleave=()=>{tip.style.display="none";hidePen()};
+
+let current=null;
+function editEvent(ev){
+ current=ev;tip.style.display="none";
+ $("ey").value=ev[0];$("en").value=ev[1];$("ep").value=ev[2];$("evd").showModal();
+}
+$("evd").querySelector("form").onsubmit=()=>{
+ current[0]=+$("ey").value;current[1]=$("en").value.trim()||current[1];current[2]=+$("ep").value;
+ draw();
+};
+function editScale(){
+ tip.style.display="none";
+ $("kc").value=hx(SC.color||css("--line"));$("kw").value=SC.w;$("km").value=SC.minor;$("kM").value=SC.major;$("scd").showModal();
+}
+$("scd").querySelector("form").onsubmit=()=>{SC.color=$("kc").value;SC.w=+$("kw").value;SC.minor=+$("km").value;SC.major=+$("kM").value;draw()};
+const HF=[["vn","n"],["vc","c"],["vb","bc"],["vh","h"],["vr","r"],["vw","bw"],["va","ang"]];
+let curG=false,baseEff=null;
+const r1=v=>Math.round(v*10)/10;
+function updVO(){
+ const id=$("vg").value,gr=GR.find(x=>x.id===id);
+ $("vol").hidden=curG||!gr;if(curG||!gr)return;
+ if(current&&current.g===id)$("vo").value=r1(current.rel||0);
+ else if(current)$("vo").value=r1(baseEff-gr.off);
+ else $("vo").value=Math.max(0,...HL.filter(x=>x.g===id).map(x=>x.rel||0))+24;
+}
+$("vg").onchange=updVO;
+function editH(l,isG){
+ current=l;curG=l?GR.includes(l):!!isG;tip.style.display="none";$("v2").setCustomValidity("");
+ $("hcap").textContent=curG?"НАСТРОЙКИ ГРУППЫ":"НАСТРОЙКИ ОТРЕЗКА";
+ $("vgl").hidden=curG;$("val").hidden=curG;$("vdel").hidden=!l;$("vdup").hidden=!l;
+ $("vg").replaceChildren(new Option("Без группы",""),...GR.map(x=>new Option(x.n||fmtM(x.a)+" — "+fmtM(x.b),x.id)));
+ $("vg").value=l&&l.g?l.g:"";
+ baseEff=l&&!curG?eo(l):null;updVO();$("vo").disabled=!!(l&&!curG&&l.lock);
+ const d=l||(curG?{a:MIN,b:MIN+10,n:"",c:"#f59e0b",bc:"#b45309",h:16,r:8,bw:2,ang:45,tc:null}:{a:MIN,b:MIN+10,n:"",c:"#3b82f6",bc:"#1d4ed8",h:16,r:8,bw:2,ang:45,tc:null});
+ HF.forEach(([i,k])=>$(i).value=d[k]);
+ [$("v1").value,$("vm1").value]=ym(d.a);[$("v2").value,$("vm2").value]=ym(d.b);$("vt").value=hx(d.tc||css("--ink"));$("lnd").showModal();
+}
+function dupLine(l){
+ const c={...l,lock:false};
+ HL.push(c);hlines();draw();
+}
+function dupGroup(gr){
+ const id=newId();
+ GR.push({...gr,id,lock:false});
+ HL.filter(l=>l.g===gr.id).forEach(l=>HL.push({...l,g:id}));
+ hlines();draw();
+}
+function delGroup(gr){
+ const n=HL.filter(l=>l.g===gr.id).length;
+ if(n&&!confirm("Удалить группу? Отрезки ("+n+") останутся без группы."))return false;
+ HL.forEach(l=>{if(l.g===gr.id){l.off=eo(l);l.g=null}});GR.splice(GR.indexOf(gr),1);hlines();draw();return true;
+}
+const noneEl=t=>Object.assign(document.createElement("div"),{className:"none",textContent:t});
+const EYE_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+ EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+// перетаскивание строк отрезков в списке группы: зажать левую кнопку мыши и тянуть
+function sortable(sub,rows,commit){
+ let st=null,busy=false;
+ const list=()=>[...sub.querySelectorAll(":scope>.chip")].filter(r=>rows.has(r));
+ sub.onpointerdown=e=>{
+  if(busy||e.button!==0||e.target.closest("button"))return;
+  const row=e.target.closest(".chip");if(!row||row.parentNode!==sub||!rows.has(row))return;
+  st={id:e.pointerId,row,y0:e.clientY,on:false,i0:0,to:0};
+  row.classList.add("grab");
+ };
+ sub.onpointermove=e=>{
+  if(!st||e.pointerId!==st.id)return;
+  if(!st.on){
+   if(Math.abs(e.clientY-st.y0)<4)return;
+   st.on=true;sub.setPointerCapture(e.pointerId);
+   const rs=list(),tops=rs.map(r=>r.getBoundingClientRect().top),h=st.row.getBoundingClientRect().height;
+   st.rs=rs;st.i0=rs.indexOf(st.row);st.to=st.i0;st.tops=tops;
+   st.step=rs.length>1?(tops[rs.length-1]-tops[0])/(rs.length-1):h;
+   sub.classList.add("sorting");st.row.classList.add("dragging");
+   rs.forEach(r=>{if(r!==st.row)r.style.transition="transform .18s ease"});
+  }
+  const n=st.rs.length,lo=-st.i0*st.step,hi=(n-1-st.i0)*st.step;
+  const dy=Math.max(lo,Math.min(hi,e.clientY-st.y0));
+  st.row.style.transform="translateY("+dy+"px)";
+  const t=Math.max(0,Math.min(n-1,Math.round(st.i0+dy/st.step)));
+  st.to=t;
+  st.rs.forEach((r,j)=>{
+   if(r===st.row)return;
+   const sh=j>st.i0&&j<=t?-st.step:j<st.i0&&j>=t?st.step:0;
+   r.style.transform=sh?"translateY("+sh+"px)":"";
+  });
+ };
+ const fin=e=>{
+  if(!st||e.pointerId!==st.id)return;
+  const s0=st;st=null;s0.row.classList.remove("grab");
+  if(!s0.on)return;
+  busy=true;
+  if(sub.hasPointerCapture(s0.id))sub.releasePointerCapture(s0.id);
+  // плавно «садим» строку на её место, затем применяем новый порядок
+  s0.row.style.transition="transform .18s ease";
+  s0.row.style.transform=s0.to===s0.i0?"":"translateY("+(s0.to-s0.i0)*s0.step+"px)";
+  setTimeout(()=>{
+   s0.rs.forEach(r=>{r.style.transition="";r.style.transform=""});
+   s0.row.classList.remove("dragging");sub.classList.remove("sorting");
+   const order=s0.rs.filter(r=>r!==s0.row);order.splice(s0.to,0,s0.row);
+   const last=s0.rs[s0.rs.length-1].nextSibling;
+   order.forEach(r=>sub.insertBefore(r,last));
+   busy=false;
+   const items=order.map(r=>rows.get(r)).filter(Boolean);
+   if(commit){commit(items);return}
+   const slots=items.map(l=>HL.indexOf(l)).sort((x,y)=>x-y);
+   items.forEach((l,k)=>HL[slots[k]]=l);
+   draw();
+  },190);
+ };
+ sub.onpointerup=sub.onpointercancel=fin;
+}
+const LK='<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>',
+ LOCK='<svg viewBox="0 0 24 24" aria-hidden="true">'+LK+'<path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+ UNLOCK='<svg viewBox="0 0 24 24" aria-hidden="true">'+LK+'<path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+function lockBtn(l,nm,kind){
+ const b=document.createElement("button");b.className="eyeb lockb";
+ const upd=()=>{const t=l.lock?"Разблокировать":"Заблокировать";b.innerHTML=l.lock?LOCK:UNLOCK;b.title=t+" "+kind;b.setAttribute("aria-label",t+" "+kind+" "+nm);b.setAttribute("aria-pressed",String(!!l.lock));b.classList.toggle("on",!!l.lock)};
+ b.onclick=ev=>{ev.stopPropagation();l.lock=!l.lock;upd();pen.hidden=true;tip.style.display="none"};
+ upd();return b;
+}
+function segRow(l){
+ const nm=l.n||fmtM(l.a)+" — "+fmtM(l.b);
+ const dup=document.createElement("button");dup.className="mv";dup.textContent="⧉";dup.title="Дублировать";dup.setAttribute("aria-label","Дублировать "+nm);
+ dup.onclick=ev=>{ev.stopPropagation();dupLine(l)};
+ return item(nm,l.c,()=>editH(l),()=>{HL.splice(HL.indexOf(l),1);hlines();draw()},"отрезок",null,[dup,lockBtn(l,nm,"отрезок")]);
+}
+function hlines(){
+ const grows=new Map();
+ $("hsum").textContent="ГРУППЫ";
+ // запоминаем, какие выпадающие списки отрезков сейчас видны, чтобы после перерисовки они не пропали
+ const keepSt=[...$("hlist").children].map(c=>c.classList&&c.classList.contains("grp")?{vis:c.matches(":hover")||c.classList.contains("open")||c.classList.contains("keep"),open:c.classList.contains("open"),top:(c.querySelector(":scope>.sub")||{}).scrollTop||0}:null);
+ $("hlist").replaceChildren(...(GR.length?GR.map(gr=>{
+  const sub=document.createElement("div"),ls=HL.filter(l=>l.g===gr.id),rows=new Map();
+  
+  sub.className="sub";
+  sub.replaceChildren(...(ls.length?ls.map(l=>{const row=segRow(l);rows.set(row,l);return row}):[noneEl("Нет отрезков")]));
+  if(ls.length)sortable(sub,rows);
+  const gn=gr.n||fmtM(gr.a)+" — "+fmtM(gr.b),eye=document.createElement("button");
+  eye.className="eyeb";
+  const upd=()=>{const t=gr.hid?"Показать группу":"Скрыть группу";eye.innerHTML=gr.hid?EYE_OFF:EYE_ON;eye.title=t;eye.setAttribute("aria-label",t+" "+gn);eye.setAttribute("aria-pressed",String(!gr.hid));eye.classList.toggle("off",!!gr.hid)};
+  eye.onclick=ev=>{ev.stopPropagation();gr.hid=!gr.hid;upd();pen.hidden=true;tip.style.display="none";draw()};
+  upd();
+  const gi=item(gn,gr.c,()=>editH(gr),()=>delGroup(gr),"группу",sub,[eye,lockBtn(gr,gn,"группу")]);
+  grows.set(gi,gr);return gi;
+ }):[noneEl("Групп пока нет")]));
+ // перетаскивание групп в списке: зажать левую кнопку мыши и тянуть
+ sortable($("hlist"),grows,order=>{GR.splice(0,GR.length,...order);hlines();draw()});
+ const free=HL.filter(l=>!l.g);
+ if(free.length)$("hlist").append(noneEl("Отрезки без группы"),...free.map(segRow));
+ keepSt.forEach((k,i)=>{const c=$("hlist").children[i];if(!k||!k.vis||!c||!c.classList.contains("grp"))return;
+  c.classList.add(k.open?"open":"keep");if(c._pl)c._pl();const sb=c.querySelector(":scope>.sub");if(sb)sb.scrollTop=k.top});
+}
+["vm1","vm2"].forEach(i=>$(i).innerHTML=MN.map((n,j)=>"<option value=\""+(j+1)+"\">"+(j+1)+" · "+n+"</option>").join(""));
+["v1","v2","vm1","vm2"].forEach(i=>$(i).addEventListener("input",()=>$("v2").setCustomValidity("")));
+$("lnd").querySelector("form").onsubmit=e=>{
+ const a=+$("v1").value+(+$("vm1").value-1)/12,b=+$("v2").value+(+$("vm2").value-1)/12;
+ if(b<=a){e.preventDefault();$("v2").setCustomValidity("Конец должен быть позже начала");$("v2").reportValidity();return}
+ const data={a,b,n:$("vn").value.trim(),c:$("vc").value,bc:$("vb").value,h:+$("vh").value,r:+$("vr").value,bw:+$("vw").value,ang:nz(+$("va").value,-90,90,45),tc:$("vt").value===hx(css("--ink"))?null:$("vt").value};
+ const nextOff=()=>{const a=ALL();return a.length?Math.max(...a.map(eo))+40:90};
+ if(!curG){
+  data.g=$("vg").value||null;
+  if(data.g)data.rel=+$("vo").value||0;
+  else data.off=current?baseEff:nextOff();
+ }
+ if(current)Object.assign(current,data);
+ else if(curG)GR.push({...data,id:newId(),off:nextOff()});
+ else HL.push({off:0,...data});
+ hlines();draw();
+};
+$("vdup").onclick=()=>{if(!current)return;curG?dupGroup(current):dupLine(current);$("lnd").close();say(curG?"Группа продублирована.":"Отрезок продублирован.")};
+$("hnew").onclick=()=>{closeMenus();editH(null,false)};
+$("gnew").onclick=()=>{closeMenus();editH(null,true)};
+$("vdel").onclick=()=>{
+ if(!current)return;
+ if(curG){if(!delGroup(current))return}else{HL.splice(HL.indexOf(current),1);hlines();draw()}
+ $("lnd").close();
+};
+addEventListener("pointerdown",e=>{if(!e.target.closest("details"))closeMenus()});
+// название графика
+const ttl=$("ttl"),TT="История человечества в истинном масштабе времени";
+ttl.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ttl.blur()}};
+ttl.onpaste=e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain").replace(/\s+/g," "))};
+ttl.onblur=()=>{ttl.textContent=ttl.textContent.trim()||TT;document.title=ttl.textContent};
+// настройки окна: цвета применяются сразу, «Отмена» возвращает прежние
+let snap=null;const sin=[...document.querySelectorAll("#std [data-k]")];
+$("set").onclick=()=>{snap={...S};const d=DEF();sin.forEach(i=>i.value=hx(S[i.dataset.k]||d[i.dataset.k]));$("std").showModal()};
+sin.forEach(i=>i.oninput=()=>{S[i.dataset.k]=i.value;applyS()});
+const undoS=()=>{Object.assign(S,snap);applyS()};
+$("std").oncancel=undoS;
+$("sx").onclick=()=>{undoS();$("std").close()};
+$("sr").onclick=()=>{Object.keys(S).forEach(k=>S[k]=null);applyS();const d=DEF();sin.forEach(i=>i.value=hx(d[i.dataset.k]))};
+// сохранение в файл и загрузка из него
+let msgT=0;function say(t){const e=$("msg");e.textContent=t;e.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>{e.hidden=true;resize()},6000);resize()}
+$("save").onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:5,title:ttl.textContent,scale:SC,settings:S,groups:GR,horizontal:HL,events:E},null,1)],{type:"application/json"}));
+ a.download="history-timeline.json";document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ say("Файл history-timeline.json отправлен в загрузки.");
+};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+ const f=$("file").files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text()),n=Number.isFinite;
+  const ok=[1,2,3,4,5].includes(d.version)&&Array.isArray(d.horizontal)&&(d.groups===undefined||Array.isArray(d.groups)&&d.groups.every(l=>n(l.a)&&n(l.b)&&l.b>l.a&&text(l.n)&&color(l.c)&&n(l.off)&&text(l.id)))&&Array.isArray(d.events)
+   &&d.horizontal.every(l=>n(l.a)&&n(l.b)&&l.b>l.a&&text(l.n)&&color(l.c)&&n(l.off))
+   &&d.events.every(e=>Array.isArray(e)&&n(e[0])&&text(e[1])&&[1,2,3].includes(e[2]));
+  if(!ok)throw 0;
+  const mk=l=>({a:l.a,b:l.b,n:l.n,c:l.c,bc:color(l.bc)?l.bc:l.c,h:nz(l.h,2,60,16),r:nz(l.r,0,50,8),bw:nz(l.bw,0,10,2),ang:nz(l.ang,-90,90,45),tc:color(l.tc)?l.tc:null,off:l.off,lock:l.lock===true});
+  GR.splice(0,GR.length,...(d.groups||[]).map(l=>({...mk(l),id:l.id,hid:l.hid===true})));
+  HL.splice(0,HL.length,...d.horizontal.map(l=>{const o=mk(l),gr=text(l.g)&&GR.find(x=>x.id===l.g);return gr?{...o,g:gr.id,rel:n(l.rel)?l.rel:l.off-gr.off}:{...o,g:null}}));
+  E.splice(0,E.length,...d.events.filter(e=>!e[1].startsWith("Окончание линии")));
+  const s=d.scale||{},t=d.settings||{};
+  SC={color:color(s.color)?s.color:null,w:nz(s.w,1,12,4),minor:nz(s.minor,2,30,8),major:nz(s.major,4,60,16),off:nz(s.off,-1e4,1e4,0)};
+  Object.keys(S).forEach(k=>S[k]=color(t[k])?t[k]:null);
+  if(text(d.title)&&d.title.trim()){ttl.textContent=d.title.trim();document.title=ttl.textContent}
+  pen.hidden=true;applyS();hlines();say("Загружено из файла "+f.name+".");
+ }catch{say("Не удалось загрузить: выберите файл, сохранённый кнопкой «СОХРАНИТЬ».")}
+ $("file").value="";
+};
+// буфер цвета для прямоугольников
+let copied=null;
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{
+ copied=$(b.dataset.copy).value;
+ document.querySelectorAll("[data-paste]").forEach(p=>{p.disabled=false;p.title="Вставить "+copied});
+ const ic=b.dataset.ic||(b.dataset.ic=b.innerHTML);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';setTimeout(()=>b.innerHTML=ic,1200);
+});
+document.querySelectorAll("[data-paste]").forEach(b=>b.onclick=()=>{const i=$(b.dataset.paste);i.value=copied;i.dispatchEvent(new Event("input"))});
+hlines();
+addEventListener("resize",resize);
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",draw);
+resize();
+</script>
+</body>
+</html>
