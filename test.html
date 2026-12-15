@@ -106,6 +106,12 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::ma
  <div class="row2"><div class="color"><span>Цвет обводки кнопок</span><input id="s-btnb" type="color" data-k="btnb" aria-label="Цвет обводки кнопок"><button type="button" class="ic" data-copy="s-btnb" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-btnb" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div><div class="color"><span>Цвет лет и месяцев</span><input id="s-axis" type="color" data-k="axis" aria-label="Цвет лет и месяцев"><button type="button" class="ic" data-copy="s-axis" title="Скопировать" aria-label="Скопировать цвет"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button><button type="button" class="ic" data-paste="s-axis" title="Вставить" aria-label="Вставить цвет" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button></div></div>
  <div class="bar"><button>Готово</button><button type="button" id="sr">Сбросить</button><button type="button" id="sx">Отмена</button></div>
 </form></dialog>
+<dialog id="svd"><form method="dialog" id="svform">
+ <b>Сохранение графика</b>
+ <label>Название файла<input id="svname" type="text" maxlength="120" required placeholder="history-timeline"></label>
+ <label>Папка сохранения<div style="display:flex;gap:8px;align-items:center"><input id="svdir" type="text" readonly placeholder="Папка загрузок браузера"><button type="button" id="svpick">Папка…</button></div></label>
+ <div class="bar"><button type="submit" id="svgo">СОХРАНИТЬ</button><button type="button" onclick="svd.close()">Отмена</button></div>
+</form></dialog>
 <script>
 const MIN=1986, MAX=2086, TOTAL=MAX-MIN, MINSPAN=1;
 // [год, название, приоритет: 1 = самое важное]
@@ -600,12 +606,80 @@ $("sx").onclick=()=>{undoS();$("std").close()};
 $("sr").onclick=()=>{Object.keys(S).forEach(k=>S[k]=null);applyS();const d=DEF();sin.forEach(i=>i.value=hx(d[i.dataset.k]))};
 // сохранение в файл и загрузка из него
 let msgT=0;function say(t){const e=$("msg");e.textContent=t;e.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>{e.hidden=true;resize()},6000);resize()}
+let saveDirHandle=null;
+function buildPayload(){
+ return JSON.stringify({version:5,title:ttl.textContent,scale:SC,settings:S,directions:DR,groups:GR,horizontal:HL,events:E},null,1);
+}
+function sanitizeFileName(raw){
+ const clean=(raw||"").trim().replace(/[\\/:*?"<>|]+/g,"_").replace(/\.+$/,"")||"history-timeline";
+ return clean.toLowerCase().endsWith(".json")?clean:clean+".json";
+}
+function updSaveDirUi(){
+ if(saveDirHandle)$("svdir").value=saveDirHandle.name+"/";
+ else if("showSaveFilePicker" in window)$("svdir").value="Выбирается в окне сохранения";
+ else $("svdir").value="Загрузки браузера (по умолчанию)";
+}
+$("svpick").onclick=async()=>{
+ if("showDirectoryPicker" in window){
+  try{
+   saveDirHandle=await window.showDirectoryPicker({mode:"readwrite"});
+   updSaveDirUi();
+  }catch(err){
+   if(err&&err.name!=="AbortError")say("Не удалось выбрать папку: "+err.message);
+  }
+ }else{
+  say("Выбор папки через проводник поддерживается только в браузерах на базе Chromium (Chrome, Edge).");
+ }
+};
 $("save").onclick=()=>{
+ const base=(ttl.textContent||"history-timeline").trim().replace(/\s+/g,"-").toLowerCase();
+ $("svname").value=base||"history-timeline";
+ updSaveDirUi();
+ $("svd").showModal();
+ $("svname").select();
+};
+$("svform").onsubmit=async e=>{
+ e.preventDefault();
+ const fileName=sanitizeFileName($("svname").value);
+ const jsonStr=buildPayload();
+ $("svd").close();
+ if(saveDirHandle&&saveDirHandle.getFileHandle){
+  try{
+   const perm=await saveDirHandle.queryPermission({mode:"readwrite"});
+   if(perm!=="granted"&&await saveDirHandle.requestPermission({mode:"readwrite"})!=="granted"){
+    throw new Error("Нет доступа на запись в выбранную папку");
+   }
+   const fh=await saveDirHandle.getFileHandle(fileName,{create:true});
+   const wr=await fh.createWritable();
+   await wr.write(new Blob([jsonStr],{type:"application/json"}));
+   await wr.close();
+   say("Файл "+fileName+" сохранён в папку «"+saveDirHandle.name+"».");
+   return;
+  }catch(err){
+   if(err&&err.name==="AbortError")return;
+   say("Ошибка записи в папку: "+(err.message||err)+". Скачиваю стандартным способом.");
+  }
+ }
+ if("showSaveFilePicker" in window){
+  try{
+   const fh=await window.showSaveFilePicker({
+    suggestedName:fileName,
+    types:[{description:"JSON график",accept:{"application/json":[".json"]}}]
+   });
+   const wr=await fh.createWritable();
+   await wr.write(new Blob([jsonStr],{type:"application/json"}));
+   await wr.close();
+   say("Файл "+fh.name+" сохранён.");
+   return;
+  }catch(err){
+   if(err&&err.name==="AbortError")return;
+  }
+ }
  const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([JSON.stringify({version:5,title:ttl.textContent,scale:SC,settings:S,directions:DR,groups:GR,horizontal:HL,events:E},null,1)],{type:"application/json"}));
- a.download="history-timeline.json";document.body.append(a);a.click();a.remove();
+ a.href=URL.createObjectURL(new Blob([jsonStr],{type:"application/json"}));
+ a.download=fileName;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- say("Файл history-timeline.json отправлен в загрузки.");
+ say("Файл "+fileName+" отправлен в загрузки.");
 };
 $("load").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
