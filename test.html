@@ -61,6 +61,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::ma
 #lnd{width:min(600px,94vw)}#hcap{display:block;text-align:center;font-size:24px;letter-spacing:.5px}
 .chip .add,.menu .add{width:100%;height:auto;text-align:center;font-weight:bold;padding:3px 8px;border-radius:2px}
 #dlist .sub>.chip{cursor:default;touch-action:auto}#dlist .sub .sub>.chip{cursor:grab;touch-action:none}#dlist>.chip.grp{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}#dlist>.chip.grp.grab,#dlist>.chip.grp.dragging{background:var(--grid);box-shadow:0 0 0 1px var(--line)}#dlist>.chip.grp.dragging{position:relative;z-index:3}#dlist.sorting .chip.grp>.sub{display:none!important}
+.nrow{display:flex;gap:8px;align-items:center}.nrow>input{flex:1}dialog .nrow>input:not([type=color]){width:auto}button.nvis,button.nvis:hover:not(:disabled){flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;padding:0;color:#fff;background:#00b36e;border-color:#00b36e}button.nvis.off,button.nvis.off:hover:not(:disabled){background:#e0005f;border-color:#e0005f}button.nvis svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -81,7 +82,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::ma
 <dialog id="evd"><form method="dialog">
  <b>Редактировать событие</b>
  <label>Год<input id="ey" type="number" min="1986" max="2086" required></label>
- <label>Название<input id="en" maxlength="80" required></label>
+ <label>Название<div class="nrow"><input id="en" maxlength="80" required><button type="button" class="nvis" id="env"></button></div></label>
  <label>Важность<select id="ep"><option value="1">Главное</option><option value="2">Важное</option><option value="3">Обычное</option></select></label>
  <div class="bar"><button>Сохранить</button><button type="button" onclick="evd.close()">Отмена</button></div>
 </form></dialog>
@@ -89,7 +90,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::ma
  <b id="hcap">Отрезок</b>
  <div class="row2"><label>Начало (год)<input id="v1" type="number" required></label><label>Начало (месяц)<select id="vm1"></select></label></div>
  <div class="row2"><label>Конец (год)<input id="v2" type="number" required></label><label>Конец (месяц)<select id="vm2"></select></label></div>
- <label>Название<input id="vn" maxlength="40"></label>
+ <label>Название<div class="nrow"><input id="vn" maxlength="40"><button type="button" class="nvis" id="vnv"></button></div></label>
  <label id="vdl">Направление<select id="vdir"></select></label>
  <label id="vgl">Группа<select id="vg"></select></label>
  <label id="vol">Вертикальный отступ от центра группы, px (+ вниз, − вверх)<input id="vo" type="number" step="any"></label>
@@ -224,7 +225,7 @@ function draw(){
  const placed=[{x:0,y:ys-SC.major/2-2,w:W,h:SC.major+22}];
  VIS().forEach(l=>drawH(l,mid,placed,ink,panel));
   // названия направлений: снизу слева, у начала прямоугольника, с подложкой для читаемости
-  DR.filter(d=>!d.hid&&d.n&&X(d.b)>=0&&X(d.a)<=W).forEach(d=>{
+  DR.filter(d=>!d.hid&&d.n&&!d.nh&&X(d.b)>=0&&X(d.a)<=W).forEach(d=>{
    const x=Math.max(0,X(d.a))+3,y=hy(d,mid)+d.h/2+3;
    g.save();g.font="bold 12px system-ui";g.textAlign="left";g.textBaseline="top";
    g.lineWidth=3;g.lineJoin="round";g.strokeStyle=panel;g.strokeText(d.n,x,y);g.fillStyle=d.tc||ink;g.fillText(d.n,x,y);g.restore();
@@ -242,7 +243,7 @@ function drawH(l,mid,placed,ink,panel){
  g.fillStyle=l.c;g.fill();
  if(s>0){g.strokeStyle=l.bc;g.lineWidth=s;g.stroke()}
  placed.push({x:a,y:y-l.h/2,w:b-a,h:l.h});
- if(!l.n)return;
+ if(!l.n||l.nh)return;
  if(DR.includes(l))return; // название направления рисуется поверх всех прямоугольников
  if(GR.includes(l)){
   g.save();g.font="bold 12px system-ui";g.fillStyle=l.tc||ink;g.textAlign="center";g.textBaseline="top";
@@ -401,8 +402,8 @@ function hover(e){
  else if(so)showPen(e.clientX,r.top+sy(mid)-SC.major/2-16,SC,"Редактировать шкалу");
  else hidePen();
  tip.style.display=near.length||on||so?"block":"none";
- if(near.length)tip.innerHTML=near.slice(0,8).map(d=>"<b>"+fmt(d.e[0])+"</b> "+esc(d.e[1])).join("<br>")+(near.length>8?"<br>и ещё "+(near.length-8):"");
- else if(on)tip.textContent=DR.includes(on)?(on.n||"Направление")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Направление заблокировано":". Тяните вверх или вниз: переместятся все группы направления"):GR.includes(on)?(on.n||"Группа")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Группа заблокирована":". Тяните вверх или вниз: переместятся все отрезки группы"):(on.n||"Отрезок")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Отрезок заблокирован":". Тяните вверх или вниз");
+ if(near.length)tip.innerHTML=near.slice(0,8).map(d=>"<b>"+fmt(d.e[0])+"</b> "+(d.e[3]===true?"":esc(d.e[1]))).join("<br>")+(near.length>8?"<br>и ещё "+(near.length-8):"");
+ else if(on)tip.textContent=DR.includes(on)?((on.nh?"":on.n)||"Направление")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Направление заблокировано":". Тяните вверх или вниз: переместятся все группы направления"):GR.includes(on)?((on.nh?"":on.n)||"Группа")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Группа заблокирована":". Тяните вверх или вниз: переместятся все отрезки группы"):((on.nh?"":on.n)||"Отрезок")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Отрезок заблокирован":". Тяните вверх или вниз");
  else if(so)tip.textContent="Шкала "+MIN+"–"+MAX+". Тяните вверх или вниз";
  tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-270))+"px";tip.style.top=e.clientY+(on||so?34:14)+"px";
 }
@@ -455,12 +456,15 @@ cv.onpointermove=e=>{
 cv.onpointerleave=()=>{tip.style.display="none";hidePen()};
 
 let current=null;
+const nvState={env:false,vnv:false};
+function setNV(id,h){nvState[id]=h;const b=$(id);b.classList.toggle("off",h);b.setAttribute("aria-pressed",String(h));b.innerHTML=h?EYE_OFF:EYE_ON;b.title=h?"Название скрыто в окне просмотра":"Название видно в окне просмотра";b.setAttribute("aria-label",b.title)}
+["env","vnv"].forEach(id=>{$(id).onclick=()=>setNV(id,!nvState[id])});
 function editEvent(ev){
  current=ev;tip.style.display="none";
- $("ey").value=ev[0];$("en").value=ev[1];$("ep").value=ev[2];$("evd").showModal();
+ $("ey").value=ev[0];$("en").value=ev[1];$("ep").value=ev[2];setNV("env",ev[3]===true);$("evd").showModal();
 }
 $("evd").querySelector("form").onsubmit=()=>{
- current[0]=+$("ey").value;current[1]=$("en").value.trim()||current[1];current[2]=+$("ep").value;
+ current[0]=+$("ey").value;current[1]=$("en").value.trim()||current[1];current[2]=+$("ep").value;if(nvState.env)current[3]=true;else delete current[3];current.length=Math.max(current.length,3);
  draw();
 };
 function editScale(){
@@ -488,7 +492,7 @@ function editH(l,isG,isD){
  $("vg").value=l&&l.g?l.g:"";
  baseEff=l&&!curG?eo(l):null;updVO();$("vo").disabled=!!(l&&!curG&&l.lock);
  const d=l||(curR?{a:MIN,b:MIN+10,n:"",c:"#14b8a6",bc:"#0f766e",h:16,r:8,bw:2,ang:45,tc:null}:curG?{a:MIN,b:MIN+10,n:"",c:"#f59e0b",bc:"#b45309",h:16,r:8,bw:2,ang:45,tc:null}:{a:MIN,b:MIN+10,n:"",c:"#3b82f6",bc:"#1d4ed8",h:16,r:8,bw:2,ang:45,tc:null});
- HF.forEach(([i,k])=>$(i).value=d[k]);
+ HF.forEach(([i,k])=>$(i).value=d[k]);setNV("vnv",d.nh===true);
  [$("v1").value,$("vm1").value]=ym(d.a);[$("v2").value,$("vm2").value]=ym(d.b);$("vt").value=hx(d.tc||css("--ink"));$("lnd").showModal();
 }
 // стиль: высота, скругление, обводка и три цвета; общий для направлений, групп и отрезков
@@ -661,7 +665,7 @@ function delDir(dr){
 $("lnd").querySelector("form").onsubmit=e=>{
  const a=+$("v1").value+(+$("vm1").value-1)/12,b=+$("v2").value+(+$("vm2").value-1)/12;
  if(b<=a){e.preventDefault();$("v2").setCustomValidity("Конец должен быть позже начала");$("v2").reportValidity();return}
- const data={a,b,n:$("vn").value.trim(),c:$("vc").value,bc:$("vb").value,h:+$("vh").value,r:+$("vr").value,bw:+$("vw").value,ang:nz(+$("va").value,-90,90,45),tc:$("vt").value===hx(css("--ink"))?null:$("vt").value};
+ const data={a,b,n:$("vn").value.trim(),nh:nvState.vnv,c:$("vc").value,bc:$("vb").value,h:+$("vh").value,r:+$("vr").value,bw:+$("vw").value,ang:nz(+$("va").value,-90,90,45),tc:$("vt").value===hx(css("--ink"))?null:$("vt").value};
  const nextOff=()=>{const a=ALL();return a.length?Math.max(...a.map(eo))+40:90};
  if(curG&&!curR)data.dir=$("vdir").value||null;
  if(!curG){
@@ -784,7 +788,7 @@ $("file").onchange=async()=>{
    &&d.horizontal.every(l=>n(l.a)&&n(l.b)&&l.b>l.a&&text(l.n)&&color(l.c)&&n(l.off))
    &&d.events.every(e=>Array.isArray(e)&&n(e[0])&&text(e[1])&&[1,2,3].includes(e[2]));
   if(!ok)throw 0;
-  const mk=l=>({a:l.a,b:l.b,n:l.n,c:l.c,bc:color(l.bc)?l.bc:l.c,h:nz(l.h,2,60,16),r:nz(l.r,0,50,8),bw:nz(l.bw,0,10,2),ang:nz(l.ang,-90,90,45),tc:color(l.tc)?l.tc:null,off:l.off,lock:l.lock===true});
+  const mk=l=>({a:l.a,b:l.b,n:l.n,c:l.c,bc:color(l.bc)?l.bc:l.c,h:nz(l.h,2,60,16),r:nz(l.r,0,50,8),bw:nz(l.bw,0,10,2),ang:nz(l.ang,-90,90,45),tc:color(l.tc)?l.tc:null,nh:l.nh===true,off:l.off,lock:l.lock===true});
   DR.splice(0,DR.length,...(d.directions||[]).map((x,i)=>({...mk(x.a===undefined?{a:MIN,b:MIN+10,n:x.n,c:"#14b8a6",off:-60-40*i}:x),id:x.id,hid:x.hid===true})));
    GR.splice(0,GR.length,...(d.groups||[]).map(l=>({...mk(l),id:l.id,hid:l.hid===true,dir:DR.some(x=>x.id===l.dir)?l.dir:null})));
   HL.splice(0,HL.length,...d.horizontal.map(l=>{const o=mk(l),gr=text(l.g)&&GR.find(x=>x.id===l.g);return gr?{...o,g:gr.id,rel:n(l.rel)?l.rel:l.off-gr.off}:{...o,g:null}}));
