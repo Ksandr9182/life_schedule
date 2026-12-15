@@ -147,7 +147,7 @@ const nz=(v,lo,hi,d)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 const text=v=>typeof v==="string", color=v=>/^#[0-9a-f]{6}$/i.test(v);
 
 // шкала по центру окна (off — смещение от центра вверх/вниз)
-let SC={color:null,w:4,minor:8,major:16,off:0};
+let SC={color:null,w:4,minor:8,major:16,off:0,lock:false};
 // настройки окна: null = цвет по умолчанию из темы
 const S={bg:null,dig:null,btn:null,btnh:null,btnb:null,axis:null};
 const DEF=()=>({bg:css("--bg"),dig:css("--ink"),btn:css("--panel"),btnh:css("--grid"),btnb:css("--grid"),axis:S.dig||css("--mute")});
@@ -299,7 +299,22 @@ const DEL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" 
 const DUP_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const GEAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function hideRectMenu(){hmenu.hidden=true;hmenuTarget=null}
+function buildScaleMenu(){
+ const btns=[];
+ const bLock=document.createElement("button");
+ bLock.type="button";bLock.className="hlock"+(SC.lock?" on":"");
+ const lt=SC.lock?"Разблокировать шкалу":"Заблокировать шкалу";
+ bLock.innerHTML=SC.lock?LOCK:UNLOCK;bLock.title=lt;bLock.setAttribute("aria-label",lt);bLock.setAttribute("aria-pressed",String(!!SC.lock));
+ bLock.onclick=ev=>{ev.stopPropagation();SC.lock=!SC.lock;if(!hmenu.hidden&&hmenuTarget===SC)buildScaleMenu();draw()};
+ const bGear=document.createElement("button");
+ bGear.type="button";bGear.className="hgear";bGear.innerHTML=GEAR_SVG;
+ bGear.title="Редактировать шкалу";bGear.setAttribute("aria-label","Редактировать шкалу");
+ bGear.onclick=ev=>{ev.stopPropagation();hideRectMenu();tip.style.display="none";editScale()};
+ btns.push(bGear,bLock);
+ hmenu.replaceChildren(...btns);
+}
 function buildRectMenu(box){
+ if(box===SC){buildScaleMenu();return}
  const isD=DR.includes(box),isG=GR.includes(box);
  const kind=isD?"направление":isG?"группу":"отрезок";
  const nm=box.n||(fmtM(box.a)+" — "+fmtM(box.b));
@@ -374,13 +389,15 @@ function showRectMenu(x,y,box){
 }
 function updPlk(){const t=(target.lock?"Разблокировать ":"Заблокировать ")+(DR.includes(target)?"направление":"группу");plkB.innerHTML=target.lock?LOCK:UNLOCK;plkB.title=t;plkB.setAttribute("aria-label",t);plkB.setAttribute("aria-pressed",String(!!target.lock))}
 function showPen(x,y,t,label,canDup){clearTimeout(hideT);hideRectMenu();target=t;pen.style.left=x+"px";pen.style.top=y+"px";dupB.style.left=(x+32)+"px";dupB.style.top=y+"px";dupB.hidden=!canDup;plkB.style.left=(x+32)+"px";plkB.style.top=y+"px";plkB.hidden=!isBox(t);if(!plkB.hidden)updPlk();pen.setAttribute("aria-label",label);pen.hidden=false}
-function hidePen(){clearTimeout(hideT);hideT=setTimeout(()=>{pen.hidden=true;hideRectMenu()},500)}
+function hidePen(){clearTimeout(hideT);pen.hidden=true;hideRectMenu()}
+const inUi=t=>!!t&&(pen.contains(t)||dupB.contains(t)||plkB.contains(t)||hmenu.contains(t));
+const leaveUi=e=>{if(!inUi(e.relatedTarget)&&e.relatedTarget!==cv)hidePen()};
 pen.onpointerenter=()=>{clearTimeout(hideT);tip.style.display="none"};
-pen.onpointerleave=hidePen;
-dupB.onpointerenter=pen.onpointerenter;dupB.onpointerleave=hidePen;
-plkB.onpointerenter=pen.onpointerenter;plkB.onpointerleave=hidePen;
+pen.onpointerleave=leaveUi;
+dupB.onpointerenter=pen.onpointerenter;dupB.onpointerleave=leaveUi;
+plkB.onpointerenter=pen.onpointerenter;plkB.onpointerleave=leaveUi;
 hmenu.onpointerenter=()=>{clearTimeout(hideT);tip.style.display="none"};
-hmenu.onpointerleave=hidePen;
+hmenu.onpointerleave=leaveUi;
 plkB.onclick=()=>{target.lock=!target.lock;updPlk();hlines()};
 dupB.onclick=()=>{const t=target;pen.hidden=true;if(t&&!Array.isArray(t)&&t!==SC&&!isBox(t)){dupLine(t);say("Отрезок продублирован.")}};
 pen.onclick=()=>{pen.hidden=true;Array.isArray(target)?editEvent(target):target===SC?editScale():editH(target,GR.includes(target),DR.includes(target))};
@@ -389,7 +406,7 @@ function hover(e){
  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,mid=Math.round(H/2);
  const dist=d=>Math.hypot(d.x-mx,d.y-my),near=dots.filter(d=>dist(d)<10).sort((a,b)=>dist(a)-dist(b));
  const on=near.length?null:hit(mx,my),so=near.length||on?false:hitS(mx,my);
- cv.style.cursor=on&&!on.lock||so?"ns-resize":near.length?"pointer":"";
+ cv.style.cursor=on&&!on.lock||so&&!SC.lock?"ns-resize":near.length?"pointer":"";
  if(near.length)showPen(r.left+near[0].x,r.top+near[0].y-22,near[0].e,"Редактировать событие");
  else if(on){
   pen.hidden=true;
@@ -399,13 +416,15 @@ function hover(e){
    showRectMenu(Math.min(e.clientX+24,r.left+W-24),cy-70,on);
   }
  }
- else if(so)showPen(e.clientX,r.top+sy(mid)-SC.major/2-16,SC,"Редактировать шкалу");
- else hidePen();
- tip.style.display=near.length||on||so?"block":"none";
+ else if(so){
+  pen.hidden=true;
+  if(!hmenu.hidden&&hmenuTarget===SC)clearTimeout(hideT);
+  else showRectMenu(e.clientX+34,r.top+sy(mid)-37,SC);
+ }
+ else{if(hmenuTarget===SC&&!hmenu.hidden)hideRectMenu();hidePen()}
+ tip.style.display=near.length?"block":"none";
  if(near.length)tip.innerHTML=near.slice(0,8).map(d=>"<b>"+fmt(d.e[0])+"</b> "+(d.e[3]===true?"":esc(d.e[1]))).join("<br>")+(near.length>8?"<br>и ещё "+(near.length-8):"");
- else if(on)tip.textContent=DR.includes(on)?((on.nh?"":on.n)||"Направление")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Направление заблокировано":". Тяните вверх или вниз: переместятся все группы направления"):GR.includes(on)?((on.nh?"":on.n)||"Группа")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Группа заблокирована":". Тяните вверх или вниз: переместятся все отрезки группы"):((on.nh?"":on.n)||"Отрезок")+": "+fmtM(on.a)+" — "+fmtM(on.b)+(on.lock?". Отрезок заблокирован":". Тяните вверх или вниз");
- else if(so)tip.textContent="Шкала "+MIN+"–"+MAX+". Тяните вверх или вниз";
- tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-270))+"px";tip.style.top=e.clientY+(on||so?34:14)+"px";
+ tip.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-270))+"px";tip.style.top=e.clientY+14+"px";
 }
 const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 cv.onpointerdown=e=>{
@@ -413,7 +432,7 @@ cv.onpointerdown=e=>{
  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,mid=Math.round(H/2);
  const l=!P.size&&hit(mx,my),overDot=dots.some(d=>Math.hypot(d.x-mx,d.y-my)<10);
  const s=!P.size&&!l&&!overDot&&hitS(mx,my);
- if(s){drag={id:e.pointerId,s,dy:my-sy(mid)};pen.hidden=true;hideRectMenu();tip.style.display="none";return}
+ if(s&&!SC.lock){drag={id:e.pointerId,s,dy:my-sy(mid)};pen.hidden=true;hideRectMenu();tip.style.display="none";return}
  if(l&&!l.lock){
   const gs=DR.includes(l)?GR.filter(x=>x.dir===l.id):[];
   const set=DR.includes(l)?[l,...gs,...HL.filter(x=>gs.some(q=>q.id===x.g))]:GR.includes(l)?[l,...HL.filter(x=>x.g===l.id)]:[l];
@@ -453,7 +472,7 @@ cv.onpointermove=e=>{
  }
  hover(e);
 };
-cv.onpointerleave=()=>{tip.style.display="none";hidePen()};
+cv.onpointerleave=e=>{tip.style.display="none";if(!inUi(e.relatedTarget))hidePen()};
 
 let current=null;
 const nvState={env:false,vnv:false};
@@ -794,7 +813,7 @@ $("file").onchange=async()=>{
   HL.splice(0,HL.length,...d.horizontal.map(l=>{const o=mk(l),gr=text(l.g)&&GR.find(x=>x.id===l.g);return gr?{...o,g:gr.id,rel:n(l.rel)?l.rel:l.off-gr.off}:{...o,g:null}}));
   E.splice(0,E.length,...d.events.filter(e=>!e[1].startsWith("Окончание линии")));
   const s=d.scale||{},t=d.settings||{};
-  SC={color:color(s.color)?s.color:null,w:nz(s.w,1,12,4),minor:nz(s.minor,2,30,8),major:nz(s.major,4,60,16),off:nz(s.off,-1e4,1e4,0)};
+  SC={color:color(s.color)?s.color:null,w:nz(s.w,1,12,4),minor:nz(s.minor,2,30,8),major:nz(s.major,4,60,16),off:nz(s.off,-1e4,1e4,0),lock:s.lock===true};
   Object.keys(S).forEach(k=>S[k]=color(t[k])?t[k]:null);
   if(text(d.title)&&d.title.trim()){ttl.textContent=d.title.trim();document.title=ttl.textContent}
   pen.hidden=true;applyS();hlines();say("Загружено из файла "+f.name+".");
