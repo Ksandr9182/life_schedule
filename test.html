@@ -62,7 +62,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::ma
 .chip .add,.menu .add{width:100%;height:auto;text-align:center;font-weight:bold;padding:3px 8px;border-radius:2px}
 #dlist .sub>.chip{cursor:default;touch-action:auto}#dlist .sub .sub>.chip{cursor:grab;touch-action:none}#dlist>.chip.grp{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}#dlist>.chip.grp.grab,#dlist>.chip.grp.dragging{background:var(--grid);box-shadow:0 0 0 1px var(--line)}#dlist>.chip.grp.dragging{position:relative;z-index:3}#dlist.sorting .chip.grp>.sub{display:none!important}
 .nrow{display:flex;gap:8px;align-items:center}.nrow>input{flex:1}dialog .nrow>input:not([type=color]){width:auto}button.nvis,button.nvis:hover:not(:disabled){flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:32px;padding:0;color:#fff;background:#00b36e;border-color:#00b36e}button.nvis.off,button.nvis.off:hover:not(:disabled){background:#e0005f;border-color:#e0005f}button.nvis svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.txtb{color:#00d48a}.txtb.on{color:#ff0078}#txall{color:#00d48a}#txall.on{color:#ff0078}
+.txtb{color:#00d48a}.txtb.on{color:#ff0078}#txall{color:#00d48a}#txall.on{color:#ff0078}#snapb{color:#00d48a}#snapb.no{color:#ff0078}
 .chip.vl,.chip.vl>span{cursor:default}#hlist>.chip.grp.seg,#hlist>.chip.grp.seg>span{cursor:default}#lscopy,#lspaste{grid-column:2;justify-self:center;align-self:end;width:min(100%,160px);padding-left:4px;padding-right:4px}#lscopy{grid-row:1}#lspaste{grid-row:2}
 #vld form>b{text-align:center;text-transform:uppercase;font-size:20px;letter-spacing:.04em}
 </style>
@@ -73,6 +73,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::ma
  <div class="group"><details id="dbox"><summary>НАПРАВЛЕНИЯ</summary><div class="menu" id="dlist"></div></details><details><summary id="hsum">ГРУППЫ</summary><div class="menu" id="hlist"></div></details><button id="gnew">СОЗДАНИЕ ГРУППЫ</button><button id="hnew">СОЗДАНИЕ ОТРЕЗКА</button><button id="undo" class="ic" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg></button><button id="redo" class="ic" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg></button><input id="file" type="file" accept=".json,application/json" hidden><span id="msg" role="status" hidden></span></div>
  <div id="files" class="group"><button id="save" class="ic" title="Сохранить" aria-label="Сохранить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg></button>
   <button id="load" class="ic" title="Загрузить" aria-label="Загрузить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
+  <button id="snapb" class="ic" type="button" title="Выключить привязку" aria-label="Выключить привязку" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v9a8 8 0 0 0 16 0V3h-5v9a3 3 0 0 1-6 0V3z"/><path d="M4 8h5"/><path d="M15 8h5"/></svg></button>
   <button id="txall" class="ic" aria-pressed="false"></button>
   <button id="set" class="ic" title="Настройки окна" aria-label="Настройки окна"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 </div>
@@ -186,7 +187,18 @@ const isBox=l=>DR.includes(l)||GR.includes(l);
 const dirHid=x=>!!(x.dir&&DR.some(d=>d.id===x.dir&&d.hid));
 // скрытая группа не рисуется, вместе с ней скрыты и её отрезки
 const isHid=l=>DR.includes(l)?!!l.hid:GR.includes(l)?!!l.hid||dirHid(l):!!(l.g&&GR.some(x=>x.id===l.g&&(x.hid||dirHid(x))));
-const VIS=()=>ALL().filter(l=>!isHid(l));
+// порядок отрисовки (снизу вверх): что ниже в списке, то ниже и в окне
+const ORD=()=>{
+ const out=[],segs=id=>HL.filter(l=>l.g===id).reverse();
+ const grp=gr=>out.push(gr,...segs(gr.id));
+ const has=(arr,id)=>arr.some(x=>x.id===id);
+ [...DR].reverse().forEach(d=>{out.push(d);GR.filter(x=>x.dir===d.id).reverse().forEach(grp)});
+ // объекты без направления и без группы — поверх всех направлений
+ out.push(...HL.filter(l=>!l.g||!has(GR,l.g)).reverse());
+ GR.filter(x=>!x.dir||!has(DR,x.dir)).reverse().forEach(grp);
+ return out;
+};
+const VIS=()=>ORD().filter(l=>!isHid(l));
 const eo=l=>{if(!l.g)return l.off;const gr=GR.find(x=>x.id===l.g);return gr?gr.off+(l.rel||0):l.off};
 const hy=(l,mid)=>Math.max(l.h/2+30,Math.min(mid+eo(l),H-30-l.h/2));
 const sy=mid=>Math.max(30,Math.min(mid+SC.off,H-60));
@@ -242,14 +254,23 @@ function draw(){
   {g.fillStyle=col;g.fillRect(x-1,ys-SC.minor/2,2,SC.minor)}
  }
  const placed=[{x:0,y:ys-SC.major/2-2,w:W,h:SC.major+22}];
- VIS().forEach(l=>drawH(l,mid,placed,ink,panel));
- VIS().forEach(l=>{if(!isBox(l)&&l.vl&&l.vl.length)drawVL(l,mid,ink)});
-  // названия направлений: снизу слева, у начала прямоугольника, с подложкой для читаемости
-  DR.filter(d=>!HT&&!d.hid&&d.n&&!d.nh&&X(d.b)>=0&&X(d.a)<=W).forEach(d=>{
-   const x=Math.max(0,X(d.a))+3,y=hy(d,mid)+d.h/2+3;
-   g.save();g.font="bold 12px system-ui";g.textAlign="left";g.textBaseline="top";
-   g.lineWidth=3;g.lineJoin="round";g.strokeStyle=panel;g.strokeText(d.n,x,y);g.fillStyle=d.tc||ink;g.fillText(d.n,x,y);g.restore();
-  });
+ // каждое направление рисуется целиком: подложка, группы, отрезки, линии, название
+ let cur=null;
+ const dirName=()=>{
+  const d=cur;cur=null;
+  if(!d||HT||!d.n||d.nh||X(d.b)<0||X(d.a)>W)return;
+  const x=Math.max(0,X(d.a))+3,y=hy(d,mid)+d.h/2+3;
+  g.save();g.font="bold 12px system-ui";g.textAlign="left";g.textBaseline="top";
+  g.lineWidth=3;g.lineJoin="round";g.strokeStyle=panel;g.strokeText(d.n,x,y);g.fillStyle=d.tc||ink;g.fillText(d.n,x,y);g.restore();
+ };
+ VIS().forEach(l=>{
+  // название закрывается только слоями, которые выше этого направления
+  if(cur&&(DR.includes(l)||GR.includes(l)&&l.dir!==cur.id||!isBox(l)&&!GR.some(q=>q.id===l.g&&q.dir===cur.id)))dirName();
+  if(DR.includes(l))cur=l;
+  drawH(l,mid,placed,ink,panel);
+  if(!isBox(l)&&l.vl&&l.vl.length)drawVL(l,mid,ink);
+ });
+ dirName();
  if(drag&&drag.guide!=null){g.save();g.setLineDash([6,4]);g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(0,drag.guide+.5);g.lineTo(W,drag.guide+.5);g.stroke();g.restore()}
  dots=[];
  overview();
@@ -264,7 +285,7 @@ function drawH(l,mid,placed,ink,panel){
  if(s>0){g.strokeStyle=l.bc;g.lineWidth=s;g.stroke()}
  placed.push({x:a,y:y-l.h/2,w:b-a,h:l.h});
  if(!l.n||l.nh||HT)return;
- if(DR.includes(l))return; // название направления рисуется поверх всех прямоугольников
+ if(DR.includes(l))return; // название направления рисуется после содержимого направления
  if(GR.includes(l)){
   g.save();g.font="bold 12px system-ui";g.fillStyle=l.tc||ink;g.textAlign="center";g.textBaseline="top";
   g.fillText(l.n,(a+b)/2,y+l.h/2+3);g.restore();return;
@@ -489,7 +510,7 @@ cv.onpointermove=e=>{
    const d=e.clientY-r.top-drag.y0;let dd=lo>hi?0:Math.max(lo,Math.min(d,hi));
    const L=drag.l,isD=DR.includes(L),isG=isD||GR.includes(L),b0=drag.items[0].base,gr=L.g&&GR.find(x=>x.id===L.g);
    drag.guide=null;
-   if(!e.altKey){
+   if(SNAP&&!e.altKey){
     const cands=isD?DR.filter(x=>x!==L&&!x.hid):isG?GR.filter(x=>x!==L&&!x.hid):gr?[gr,...HL.filter(x=>x.g===L.g&&x!==L)]:HL.filter(x=>!x.g&&x!==L);
     let best=null;
     cands.forEach(c=>{const ce=hy(c,mid)-mid,ds=Math.abs(b0+dd-ce);if(ds<=7&&(!best||ds<best.ds))best={ce,ds}});
@@ -649,6 +670,11 @@ function txtDirBtn(dr,nm){
 let HT=false;
 function setHT(v){HT=v;const b=$("txall");b.innerHTML=TXT;b.classList.toggle("on",HT);b.setAttribute("aria-pressed",String(HT));b.title=HT?"Показать весь текст":"Скрыть весь текст";b.setAttribute("aria-label",b.title)}
 $("txall").onclick=()=>{setHT(!HT);draw()};
+let SNAP=true;
+$("snapb").onclick=()=>{
+ SNAP=!SNAP;const b=$("snapb"),t=SNAP?"Выключить привязку":"Включить привязку";
+ b.classList.toggle("no",!SNAP);b.title=t;b.setAttribute("aria-label",t);b.setAttribute("aria-pressed",String(SNAP));
+};
 const LK='<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>',
  LOCK='<svg viewBox="0 0 24 24" aria-hidden="true">'+LK+'<path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
  UNLOCK='<svg viewBox="0 0 24 24" aria-hidden="true">'+LK+'<path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
@@ -808,8 +834,10 @@ const vzone=v=>Math.max(4,v.w/2+3);
 const hitV=(mx,my)=>{
  const mid=Math.round(H/2);
  for(const l of VIS().reverse()){
-  if(isBox(l)||!l.vl)continue;
+  const covers=Math.abs(my-hy(l,mid))<=l.h/2&&mx>=X(l.a)&&mx<=X(l.b);
+  if(isBox(l)||!l.vl){if(covers)return null;continue}
   for(let i=l.vl.length-1;i>=0;i--){const v=l.vl[i],y=hy(l,mid)+(v.vo||0);if(Math.abs(mx-X(v.d))<=vzone(v)&&Math.abs(my-y)<=v.h/2+3)return{l,v}}
+  if(covers)return null; // линии нижних слоёв под этим прямоугольником недоступны
  }
  return null;
 };
