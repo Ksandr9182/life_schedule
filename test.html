@@ -230,12 +230,18 @@ function draw(){
   gn++;const x=X(t);g.fillStyle=grid;g.fillRect(x,0,1,H-24);
   g.fillStyle=S.axis||dg||mute;g.fillText(fmt(t),Math.min(Math.max(x,36),W-36),H-19);
  }
+ // подписи «1 Янв.»: шрифт уменьшается, чтобы влезть в ширину месяца
+ const mw=W/span/12,MS=MN.map((n,i)=>(i+1)+" "+n[0].toUpperCase()+n.slice(1)+(n==="май"?"":"."));
+ const fs=Math.min(12,Math.floor(12*(mw-1)/Math.max(...MS.map(t=>g.measureText(t).width))));
+ g.save();if(fs>=8)g.font=fs+"px system-ui";
  if(mon)for(let yr=Math.floor(start);yr<=start+span&&yr<MAX;yr++)for(let mo=0;mo<12;mo++){
   const yy=yr+mo/12;if(yy<MIN)continue;
   const x=X(yy);if(x<-10||x>W+10)continue;
   if(mo>0){g.globalAlpha=.55;g.fillStyle=grid;g.fillRect(x,0,1,H-24);g.globalAlpha=1}
-  g.fillStyle=S.axis||dg||mute;g.fillText(mo+1,Math.min(Math.max(x,10),W-10),H-38);
+  g.fillStyle=S.axis||dg||mute;const t=fs>=8?MS[mo]:String(mo+1),hw=g.measureText(t).width/2+2;
+  if(x>=hw&&x<=W-hw)g.fillText(t,x,H-38); // у краёв не налезаем на соседнюю
  }
+ g.restore();
  if(!gn){g.fillStyle=S.axis||dg||mute;g.fillText(Math.floor(start)+" г.",W/2,H-19)}
  // шкала 1986–2086: малые отсечки каждый год, большие каждые 5 лет с подписью 5…100
  const ppy=W/span,lbl=[5,10,20,25,50,100].find(k=>k*ppy>=30)||100,x0=Math.max(0,X(SA));
